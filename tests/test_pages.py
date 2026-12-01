@@ -24,15 +24,22 @@ def test_all_primary_pages_render_ok(client):
 
 
 def test_academy_filters_and_pagination(client):
+    home = client.get("/")
+    assert home.status_code == 200
+    assert 'data-bs-theme="light"' in home.text
+    assert "top-vertical-menu" in home.text
+    assert "mlStudioBotRoot" in home.text
+    assert "https://www.youtube.com/embed/" in home.text
+    assert 'referrerpolicy="strict-origin-when-cross-origin"' in home.text
+
     resp = client.get("/academy?track=data-engineering&classification=official&page=1")
     assert resp.status_code == 200
-    assert "YouTube Video Learning Academy" in resp.text
     assert "Official Channel" in resp.text
-    assert "inline-yt-player" in resp.text
+    assert "https://www.youtube.com/embed/" in resp.text
 
     mod_resp = client.get("/modules/de-fundamentals")
     assert mod_resp.status_code == 200
-    assert mod_resp.text.count("inline-yt-player") >= 3
+    assert mod_resp.text.count("https://www.youtube.com/embed/") >= 3
 
 
 def test_foundry_terminology_and_retired_cert_labels(client):

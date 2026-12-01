@@ -17,6 +17,7 @@ from app.models import (
 from app.schemas import (
     ApprovedSourceCreate,
     CertSkillToggleRequest,
+    MLStudioChatRequest,
     ModuleProgressUpdate,
     RoadmapDayUpdate,
     SettingsUpdate,
@@ -26,6 +27,7 @@ from app.schemas import (
 from app.seed import seed_all
 from app.services.analytics_service import compute_dashboard_metrics
 from app.services.discovery_service import extract_domain, verify_learning_resource
+from app.services.ml_studio_bot import generate_ml_studio_reply, load_static_knowledge
 from app.services.youtube_service import classify_channel, search_youtube_videos
 
 router = APIRouter(prefix="/api", tags=["API"])
@@ -320,3 +322,16 @@ def export_progress(db: Session = Depends(get_db)):
         "completed_days": completed_days,
         "bookmarked_videos": bookmarked_videos,
     }
+
+
+@router.post("/ml-studio-chat")
+def ml_studio_chat(payload: MLStudioChatRequest, db: Session = Depends(get_db)):
+    """Proxy ML Studio RAG live chat endpoint backed by ML/RAG/LLM JSON and SQLite."""
+    return generate_ml_studio_reply(db=db, message=payload.message, history=payload.history)
+
+
+@router.get("/ml-studio-knowledge")
+def ml_studio_knowledge():
+    """Return the Proxy ML Studio ML/RAG/LLM JSON knowledge base."""
+    return {"items": load_static_knowledge()}
+

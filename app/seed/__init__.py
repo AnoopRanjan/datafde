@@ -83,7 +83,7 @@ def seed_all(db: Session, force: bool = False) -> None:
         "youtube_api_key": os.getenv("YOUTUBE_API_KEY", ""),
         "daily_hours_target": "3.0",
         "learner_name": "Principal .NET & Azure Architect",
-        "theme": "dark",
+        "theme": "light",
     }
     for key, value in default_settings.items():
         if not db.get(AppSetting, key):

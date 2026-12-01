@@ -49,7 +49,7 @@
         <div class="small fw-semibold text-secondary mb-2">Topics Covered in This Module:</div>
         <div class="d-flex flex-wrap gap-1">
             {% for topic in module.topics %}
-            <span class="badge bg-body-secondary text-light-emphasis fw-normal">{{ topic }}</span>
+            <span class="badge bg-light text-dark border fw-normal">{{ topic }}</span>
             {% endfor %}
         </div>
     </div>
@@ -89,15 +89,20 @@
             <div class="col-lg-8">
                 <div class="ratio ratio-16x9 rounded-3 overflow-hidden border border-secondary-subtle bg-black">
                     {% if primary_video.embeddable and (primary_video.youtube_id or primary_video.playlist_id) %}
-                    <div
-                        class="inline-yt-player"
+                    <iframe
+                        class="yt-stream-frame inline-yt-iframe inline-yt-player"
                         id="inlinePlayer-{{ primary_video.id }}"
                         data-video-db-id="{{ primary_video.id }}"
                         data-youtube-id="{{ primary_video.youtube_id or '' }}"
                         data-playlist-id="{{ primary_video.playlist_id or '' }}"
-                    ></div>
+                        src="{% if primary_video.youtube_id %}https://www.youtube.com/embed/{{ primary_video.youtube_id }}?rel=0&modestbranding=1&enablejsapi=1{% if primary_video.playlist_id %}&list={{ primary_video.playlist_id }}{% endif %}{% else %}https://www.youtube.com/embed/videoseries?list={{ primary_video.playlist_id }}&rel=0&enablejsapi=1{% endif %}"
+                        title="{{ primary_video.title }}"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowfullscreen
+                    ></iframe>
                     {% else %}
-                    <div class="d-flex flex-column justify-content-center align-items-center text-center p-4">
+                    <div class="d-flex flex-column justify-content-center align-items-center text-center p-4 bg-light">
                         <img src="{{ primary_video.thumbnail_url }}" alt="{{ primary_video.title }}" class="img-fluid rounded mb-3" style="max-height: 180px;">
                         <a href="{{ primary_video.youtube_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-danger">
                             <i class="bi bi-youtube me-1"></i>Open on YouTube
@@ -174,15 +179,21 @@
 
                 <div class="ratio ratio-16x9 rounded-3 overflow-hidden border border-secondary-subtle bg-black mb-2">
                     {% if playlist_video.embeddable and (playlist_video.youtube_id or playlist_video.playlist_id) %}
-                    <div
-                        class="inline-yt-player"
+                    <iframe
+                        class="yt-stream-frame inline-yt-iframe inline-yt-player"
                         id="inlinePlayer-{{ playlist_video.id }}"
                         data-video-db-id="{{ playlist_video.id }}"
                         data-youtube-id="{{ playlist_video.youtube_id or '' }}"
                         data-playlist-id="{{ playlist_video.playlist_id or '' }}"
-                    ></div>
+                        src="{% if playlist_video.youtube_id %}https://www.youtube.com/embed/{{ playlist_video.youtube_id }}?rel=0&modestbranding=1&enablejsapi=1{% if playlist_video.playlist_id %}&list={{ playlist_video.playlist_id }}{% endif %}{% else %}https://www.youtube.com/embed/videoseries?list={{ playlist_video.playlist_id }}&rel=0&enablejsapi=1{% endif %}"
+                        title="{{ playlist_video.title }}"
+                        loading="lazy"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowfullscreen
+                    ></iframe>
                     {% else %}
-                    <div class="d-flex flex-column justify-content-center align-items-center p-3 text-center">
+                    <div class="d-flex flex-column justify-content-center align-items-center p-3 text-center bg-light">
                         <a href="{{ playlist_video.youtube_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-danger btn-sm">Open on YouTube</a>
                     </div>
                     {% endif %}
@@ -234,15 +245,21 @@
 
                 <div class="ratio ratio-16x9 rounded-3 overflow-hidden border border-secondary-subtle bg-black mb-2">
                     {% if vid.embeddable and (vid.youtube_id or vid.playlist_id) %}
-                    <div
-                        class="inline-yt-player"
+                    <iframe
+                        class="yt-stream-frame inline-yt-iframe inline-yt-player"
                         id="inlinePlayer-{{ vid.id }}"
                         data-video-db-id="{{ vid.id }}"
                         data-youtube-id="{{ vid.youtube_id or '' }}"
                         data-playlist-id="{{ vid.playlist_id or '' }}"
-                    ></div>
+                        src="{% if vid.youtube_id %}https://www.youtube.com/embed/{{ vid.youtube_id }}?rel=0&modestbranding=1&enablejsapi=1{% if vid.playlist_id %}&list={{ vid.playlist_id }}{% endif %}{% else %}https://www.youtube.com/embed/videoseries?list={{ vid.playlist_id }}&rel=0&enablejsapi=1{% endif %}"
+                        title="{{ vid.title }}"
+                        loading="lazy"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowfullscreen
+                    ></iframe>
                     {% else %}
-                    <div class="d-flex flex-column justify-content-center align-items-center p-3 text-center">
+                    <div class="d-flex flex-column justify-content-center align-items-center p-3 text-center bg-light">
                         <a href="{{ vid.youtube_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-danger btn-sm">Open on YouTube</a>
                     </div>
                     {% endif %}
@@ -454,7 +471,7 @@
 <script>
 document.addEventListener("DOMContentLoaded", () => {
     if (window.mermaid) {
-        mermaid.initialize({ startOnLoad: true, theme: "dark" });
+        mermaid.initialize({ startOnLoad: true, theme: "default" });
     }
 });
 </script>

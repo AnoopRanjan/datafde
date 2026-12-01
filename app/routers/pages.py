@@ -39,9 +39,26 @@ def base_context(request: Request, db: Session, active_nav: str) -> dict:
         "active_nav": active_nav,
         "learner_profile": LEARNER_PROFILE,
         "learner_name": learner_setting.value if learner_setting else "Principal .NET & Azure Architect",
-        "theme": theme_setting.value if theme_setting else "dark",
+        "theme": theme_setting.value if theme_setting else "light",
         "has_youtube_key": bool(get_youtube_api_key(db)),
     }
+
+
+def build_streaming_rows(db: Session) -> list[dict]:
+    """Group official videos into Netflix-inspired horizontal streaming rows per track."""
+    tracks = db.query(Track).order_by(Track.order_index).all()
+    rows = []
+    for t in tracks:
+        vids = (
+            db.query(VideoItem)
+            .filter(VideoItem.track_slug == t.slug)
+            .order_by(VideoItem.id)
+            .limit(8)
+            .all()
+        )
+        if vids:
+            rows.append({"track": t, "videos": vids})
+    return rows
 
 
 @router.get("/", response_class=HTMLResponse)
@@ -61,12 +78,21 @@ def dashboard_page(request: Request, db: Session = Depends(get_db)):
         .limit(6)
         .all()
     )
+    streaming_rows = build_streaming_rows(db)
+    featured_video = (
+        db.query(VideoItem)
+        .filter(VideoItem.role_in_module == "primary")
+        .order_by(VideoItem.id)
+        .first()
+    )
     ctx = base_context(request, db, "dashboard")
     ctx.update(
         {
             "metrics": metrics,
             "bookmarked_videos": bookmarked_videos,
             "active_certs": active_certs,
+            "streaming_rows": streaming_rows,
+            "featured_video": featured_video,
         }
     )
     return templates.TemplateResponse(request, "dashboard.html", ctx)
@@ -211,11 +237,15 @@ def youtube_academy_page(
     )
 
     tracks = db.query(Track).order_by(Track.order_index).all()
+    streaming_rows = build_streaming_rows(db)
+    featured_video = videos[0] if videos else db.query(VideoItem).first()
     ctx = base_context(request, db, "academy")
     ctx.update(
         {
             "videos": videos,
             "tracks": tracks,
+            "streaming_rows": streaming_rows,
+            "featured_video": featured_video,
             "q": q,
             "track_filter": track,
             "classification_filter": classification,

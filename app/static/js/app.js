@@ -27,15 +27,15 @@ async function apiJson(url, method = "GET", body = null) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    // Theme toggle
-    const savedTheme = localStorage.getItem("academy_theme");
-    if (savedTheme) document.documentElement.setAttribute("data-bs-theme", savedTheme);
+    // Default cleanly to white background theme
+    const savedTheme = localStorage.getItem("academy_theme") || "light";
+    document.documentElement.setAttribute("data-bs-theme", savedTheme);
 
     const themeBtn = document.getElementById("themeToggleBtn");
     if (themeBtn) {
         themeBtn.addEventListener("click", () => {
-            const current = document.documentElement.getAttribute("data-bs-theme") || "dark";
-            const next = current === "dark" ? "light" : "dark";
+            const current = document.documentElement.getAttribute("data-bs-theme") || "light";
+            const next = current === "light" ? "dark" : "light";
             document.documentElement.setAttribute("data-bs-theme", next);
             localStorage.setItem("academy_theme", next);
         });

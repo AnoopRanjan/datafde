@@ -1,20 +1,50 @@
 {% extends "base.html" %}
-{% block title %}YouTube Video Learning Academy — {{ app_title }}{% endblock %}
+{% block title %}Netflix-Inspired Streaming Academy — {{ app_title }}{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-    <div>
-        <span class="badge bg-danger-subtle text-danger-emphasis mb-1">OFFICIAL CHANNEL UPLOADS &bull; EMBEDDED INLINE</span>
-        <h1 class="h3 fw-bold mb-1"><i class="bi bi-youtube text-danger me-2"></i>YouTube Video Learning Academy</h1>
-        <p class="text-secondary mb-0">Every free official video and playlist is embedded directly below its title with live watch-progress tracking.</p>
+<!-- Netflix-Inspired Featured Streaming Hero Banner -->
+{% if featured_video %}
+<section class="netflix-hero p-4 mb-4">
+    <div class="row g-4 align-items-center">
+        <div class="col-lg-5">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="badge bg-danger">NOW STREAMING &bull; OFFICIAL</span>
+                <span class="badge bg-success"><i class="bi bi-patch-check-fill me-1"></i>{{ featured_video.channel_name }}</span>
+                <span class="badge bg-light text-dark border">{{ featured_video.duration }}</span>
+            </div>
+            <h1 class="h3 fw-bold mb-2 text-dark" id="heroVideoTitle">{{ featured_video.title }}</h1>
+            <p class="text-secondary small mb-3" id="heroVideoMeta">{{ featured_video.topic }} &bull; {{ featured_video.difficulty }}</p>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-danger btn-sm" id="heroNextStreamBtn">
+                    <i class="bi bi-skip-forward-fill me-1"></i>Flow to Next Official Video
+                </button>
+                <a href="{{ featured_video.youtube_url }}" target="_blank" rel="noopener noreferrer" id="heroYtExternalLink" class="btn btn-outline-dark btn-sm">
+                    <i class="bi bi-youtube text-danger me-1"></i>Open on YouTube
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="ratio ratio-16x9 rounded-3 overflow-hidden border shadow-sm bg-black">
+                <iframe
+                    id="heroStreamIframe"
+                    class="yt-stream-frame"
+                    src="{% if featured_video.youtube_id %}https://www.youtube.com/embed/{{ featured_video.youtube_id }}?rel=0&modestbranding=1&enablejsapi=1{% if featured_video.playlist_id %}&list={{ featured_video.playlist_id }}{% endif %}{% else %}https://www.youtube.com/embed/videoseries?list={{ featured_video.playlist_id }}&rel=0&enablejsapi=1{% endif %}"
+                    title="{{ featured_video.title }}"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen
+                ></iframe>
+            </div>
+        </div>
     </div>
-</div>
+</section>
+{% endif %}
 
-<!-- Tabs: Curated Library vs Live YouTube Data API v3 Search -->
+<!-- Tabs: Flowable Streaming Rows + Catalog Grid vs Live YouTube Data API v3 Search -->
 <ul class="nav nav-tabs mb-4" id="academyTabs" role="tablist">
     <li class="nav-item" role="presentation">
         <button class="nav-link active" id="library-tab" data-bs-toggle="tab" data-bs-target="#libraryPane" type="button">
-            <i class="bi bi-collection-play me-1"></i>Academy Library ({{ total_count }})
+            <i class="bi bi-collection-play me-1"></i>Streaming Channels &amp; Catalog ({{ total_count }})
         </button>
     </li>
     <li class="nav-item" role="presentation">
@@ -30,8 +60,77 @@
 </ul>
 
 <div class="tab-content">
-    <!-- Tab 1: Official Embedded Video & Playlist Library -->
+    <!-- Tab 1: Netflix Flowable Rows + Filtered Grid -->
     <div class="tab-pane fade show active" id="libraryPane">
+        <!-- Horizontal Flowable Streaming Rows by Track -->
+        {% if not q and track_filter == 'all' and page == 1 %}
+        <div class="mb-4">
+            {% for row in streaming_rows %}
+            <div class="netflix-row-section mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 class="h5 fw-bold mb-0 d-flex align-items-center gap-2">
+                        <span class="badge" style="background-color: {{ row.track.color }};">{{ row.track.name }}</span>
+                        <span>Official Channel Streaming Row</span>
+                    </h2>
+                    <div class="d-flex gap-1">
+                        <button type="button" class="btn btn-xs btn-outline-secondary row-scroll-btn" data-target="acadRow-{{ row.track.slug }}" data-dir="-1">
+                            <i class="bi bi-chevron-left"></i>
+                        </button>
+                        <button type="button" class="btn btn-xs btn-outline-secondary row-scroll-btn" data-target="acadRow-{{ row.track.slug }}" data-dir="1">
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="netflix-scroll-track" id="acadRow-{{ row.track.slug }}">
+                    {% for vid in row.videos %}
+                    <div class="netflix-stream-card p-3 d-flex flex-column"
+                         data-queue-title="{{ vid.title }}"
+                         data-queue-meta="{{ vid.channel_name }} &bull; {{ vid.topic }}"
+                         data-queue-url="{{ vid.youtube_url }}"
+                         data-queue-src="{% if vid.youtube_id %}https://www.youtube.com/embed/{{ vid.youtube_id }}?rel=0&modestbranding=1&enablejsapi=1{% if vid.playlist_id %}&list={{ vid.playlist_id }}{% endif %}{% else %}https://www.youtube.com/embed/videoseries?list={{ vid.playlist_id }}&rel=0&enablejsapi=1{% endif %}">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="badge bg-success"><i class="bi bi-patch-check-fill me-1"></i>Official</span>
+                            <span class="badge bg-light text-dark border">{{ vid.duration }}</span>
+                        </div>
+                        <h3 class="h6 fw-bold mb-1 text-dark">{{ vid.title }}</h3>
+                        <div class="xsmall text-secondary mb-2">{{ vid.channel_name }}</div>
+
+                        <div class="ratio ratio-16x9 rounded-3 overflow-hidden border bg-black mb-2">
+                            <iframe
+                                class="yt-stream-frame"
+                                src="{% if vid.youtube_id %}https://www.youtube.com/embed/{{ vid.youtube_id }}?rel=0&modestbranding=1&enablejsapi=1{% if vid.playlist_id %}&list={{ vid.playlist_id }}{% endif %}{% else %}https://www.youtube.com/embed/videoseries?list={{ vid.playlist_id }}&rel=0&enablejsapi=1{% endif %}"
+                                title="{{ vid.title }}"
+                                loading="lazy"
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                allowfullscreen
+                            ></iframe>
+                        </div>
+
+                        <div class="mt-auto d-flex gap-1">
+                            <button type="button" class="btn btn-xs btn-danger flex-grow-1 stream-in-hero-btn">
+                                <i class="bi bi-play-fill me-1"></i>Stream in Hero
+                            </button>
+                            <button class="btn btn-xs {% if vid.is_completed %}btn-success{% else %}btn-outline-success{% endif %} video-complete-btn"
+                                data-video-id="{{ vid.id }}"
+                                data-completed="{{ 'true' if vid.is_completed else 'false' }}">
+                                <i class="bi bi-check2"></i>
+                            </button>
+                            <button class="btn btn-xs {% if vid.is_bookmarked %}btn-warning{% else %}btn-outline-warning{% endif %} video-bookmark-btn"
+                                data-video-id="{{ vid.id }}"
+                                data-bookmarked="{{ 'true' if vid.is_bookmarked else 'false' }}">
+                                <i class="bi bi-bookmark{% if vid.is_bookmarked %}-fill{% endif %}"></i>
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Filter Bar -->
         <form method="get" action="/academy" class="card academy-card p-3 mb-4">
             <div class="row g-2 align-items-end">
                 <div class="col-md-3">
@@ -77,49 +176,50 @@
             </div>
         </form>
 
+        <!-- Paginated Catalog with Working Inline Embeds Directly Under Each Title -->
         <div class="row g-3 mb-4">
             {% for vid in videos %}
             <div class="col-md-6 col-xl-4">
                 <div class="card academy-card h-100 p-3 d-flex flex-column">
-                    <!-- Channel Classification & Format Badges -->
                     <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
                         {% if vid.channel_classification == 'official' %}
                         <span class="badge bg-success"><i class="bi bi-patch-check-fill me-1"></i>Official Channel</span>
                         {% else %}
                         <span class="badge bg-info-subtle text-info-emphasis">Independent Educator</span>
                         {% endif %}
-                        <span class="badge bg-secondary-subtle text-secondary-emphasis">
+                        <span class="badge bg-light text-dark border">
                             {% if vid.is_playlist %}<i class="bi bi-collection-play me-1"></i>{% endif %}{{ vid.duration }}
                         </span>
                     </div>
 
-                    <!-- Title Directly Above Embedded Video Player -->
-                    <div class="xsmall text-info fw-semibold mb-1">{{ vid.topic }}</div>
-                    <h3 class="h6 fw-bold mb-1">{{ vid.title }}</h3>
+                    <div class="xsmall text-primary fw-semibold mb-1">{{ vid.topic }}</div>
+                    <h3 class="h6 fw-bold mb-1 text-dark">{{ vid.title }}</h3>
                     <div class="xsmall text-secondary mb-2">
                         {{ vid.channel_name }} &bull; {{ vid.published_date }} &bull; {{ vid.difficulty }}
                     </div>
 
-                    <div class="ratio ratio-16x9 rounded-3 overflow-hidden border border-secondary-subtle bg-black mb-2">
+                    <!-- Working Embedded Player Directly Below Title -->
+                    <div class="ratio ratio-16x9 rounded-3 overflow-hidden border bg-black mb-2">
                         {% if vid.embeddable and (vid.youtube_id or vid.playlist_id) %}
-                        <div
-                            class="inline-yt-player"
+                        <iframe
                             id="inlinePlayer-{{ vid.id }}"
+                            class="yt-stream-frame inline-yt-iframe"
                             data-video-db-id="{{ vid.id }}"
-                            data-youtube-id="{{ vid.youtube_id or '' }}"
-                            data-playlist-id="{{ vid.playlist_id or '' }}"
-                        ></div>
+                            src="{% if vid.youtube_id %}https://www.youtube.com/embed/{{ vid.youtube_id }}?rel=0&modestbranding=1&enablejsapi=1{% if vid.playlist_id %}&list={{ vid.playlist_id }}{% endif %}{% else %}https://www.youtube.com/embed/videoseries?list={{ vid.playlist_id }}&rel=0&enablejsapi=1{% endif %}"
+                            title="{{ vid.title }}"
+                            loading="lazy"
+                            referrerpolicy="strict-origin-when-cross-origin"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowfullscreen
+                        ></iframe>
                         {% else %}
-                        <div class="d-flex flex-column justify-content-center align-items-center p-2 text-center">
+                        <div class="d-flex flex-column justify-content-center align-items-center p-2 text-center bg-light">
                             <img src="{{ vid.thumbnail_url }}" alt="{{ vid.title }}" class="img-fluid rounded mb-2" style="max-height: 110px;">
                             <a href="{{ vid.youtube_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-danger btn-sm">
                                 <i class="bi bi-youtube me-1"></i>Open on YouTube
                             </a>
                         </div>
                         {% endif %}
-                    </div>
-                    <div id="inlineFallback-{{ vid.id }}" class="alert alert-warning py-1 px-2 xsmall mb-2 d-none">
-                        Embedding restricted. <a href="{{ vid.youtube_url }}" target="_blank" rel="noopener noreferrer">Open on YouTube</a>
                     </div>
 
                     {% if vid.learning_objectives %}
@@ -140,7 +240,7 @@
                         </div>
                         <div class="d-flex flex-wrap gap-1">
                             <button
-                                class="btn btn-sm btn-outline-light open-player-modal-btn"
+                                class="btn btn-sm btn-outline-dark open-player-modal-btn"
                                 data-video-id="{{ vid.id }}"
                                 data-title="{{ vid.title }}"
                                 data-channel="{{ vid.channel_name }}"
@@ -234,7 +334,7 @@
 
         <div id="ytApiResultsGrid" class="row g-3"></div>
         <div class="mt-3 text-center">
-            <button class="btn btn-outline-light d-none" id="ytApiNextPageBtn">Load Next Page</button>
+            <button class="btn btn-outline-primary d-none" id="ytApiNextPageBtn">Load Next Page</button>
         </div>
     </div>
 </div>

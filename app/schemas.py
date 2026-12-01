@@ -58,3 +58,9 @@ class SettingsUpdate(BaseModel):
     youtube_api_key: Optional[str] = None
     daily_hours_target: Optional[float] = Field(default=None, ge=0.5, le=12.0)
     learner_name: Optional[str] = None
+
+
+class MLStudioChatRequest(BaseModel):
+    message: str = Field(default="", max_length=2000)
+    history: list[dict] = Field(default_factory=list)
+

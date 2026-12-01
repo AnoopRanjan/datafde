@@ -85,3 +85,27 @@ def test_settings_and_export(client):
     export = client.get("/api/export-progress")
     assert export.status_code == 200
     assert export.json()["metrics"]["daily_hours_target"] == 4.0
+
+
+def test_ml_studio_proxy_rag_chat_and_knowledge(client):
+    kb = client.get("/api/ml-studio-knowledge")
+    assert kb.status_code == 200
+    assert len(kb.json()["items"]) >= 8
+
+    chat_rag = client.post(
+        "/api/ml-studio-chat",
+        json={"message": "Explain Permission-Aware Hybrid RAG and semantic reranking"},
+    )
+    assert chat_rag.status_code == 200
+    data = chat_rag.json()
+    assert "RAG" in data["reply"]
+    assert data["confidence"] > 0.3
+    assert len(data["citations"]) >= 1
+
+    chat_cert = client.post(
+        "/api/ml-studio-chat",
+        json={"message": "What replaced DP-203 and AI-102?"},
+    )
+    assert chat_cert.status_code == 200
+    assert "DP-700" in chat_cert.json()["reply"]
+
