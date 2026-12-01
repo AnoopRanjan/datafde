@@ -1,0 +1,46 @@
+"""Tests verifying all HTML pages render 200 OK with expected curriculum content."""
+
+
+def test_all_primary_pages_render_ok(client):
+    routes = [
+        "/",
+        "/tracks",
+        "/tracks/data-engineering",
+        "/tracks/artificial-intelligence",
+        "/tracks/forward-deployed-engineering",
+        "/modules/de-fundamentals",
+        "/modules/microsoft-foundry-azure-ai",
+        "/modules/fde-fundamentals",
+        "/academy",
+        "/certifications",
+        "/roadmap",
+        "/resources",
+        "/architecture-lab",
+        "/settings",
+    ]
+    for path in routes:
+        resp = client.get(path)
+        assert resp.status_code == 200, f"Route {path} returned {resp.status_code}"
+
+
+def test_academy_filters_and_pagination(client):
+    resp = client.get("/academy?track=data-engineering&classification=community&page=1")
+    assert resp.status_code == 200
+    assert "YouTube Video Learning Academy" in resp.text
+
+    resp_official = client.get("/academy?classification=official")
+    assert resp_official.status_code == 200
+    assert "Official Channel" in resp_official.text
+
+
+def test_foundry_terminology_and_retired_cert_labels(client):
+    mod_resp = client.get("/modules/microsoft-foundry-azure-ai")
+    assert mod_resp.status_code == 200
+    assert "Microsoft Foundry" in mod_resp.text
+    assert "Azure AI Studio" in mod_resp.text
+
+    cert_resp = client.get("/certifications")
+    assert cert_resp.status_code == 200
+    assert "DP-203" in cert_resp.text
+    assert "RETIRED" in cert_resp.text
+    assert "DP-700" in cert_resp.text

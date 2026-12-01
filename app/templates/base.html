@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ app_title }}{% endblock %} — {{ app_subtitle }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/static/css/academy.css" rel="stylesheet">
+    {% block head_extra %}{% endblock %}
+</head>
+<body>
+<div class="academy-shell d-flex">
+    <!-- Sidebar Navigation -->
+    <aside class="academy-sidebar d-flex flex-column flex-shrink-0 p-3">
+        <a href="/" class="d-flex align-items-center mb-3 text-decoration-none brand-lockup">
+            <div class="brand-icon me-2"><i class="bi bi-diagram-3-fill"></i></div>
+            <div>
+                <div class="fw-bold lh-sm text-white">Data + AI + FDE</div>
+                <small class="text-info-emphasis">35-Day Academy</small>
+            </div>
+        </a>
+        <div class="profile-chip mb-3 p-2 rounded-3">
+            <div class="small fw-semibold text-truncate">{{ learner_name }}</div>
+            <div class="xsmall text-secondary">13.5 yrs .NET / Azure &rarr; AI &amp; FDE</div>
+        </div>
+        <ul class="nav nav-pills flex-column mb-auto gap-1">
+            <li class="nav-item">
+                <a href="/" class="nav-link {% if active_nav == 'dashboard' %}active{% endif %}">
+                    <i class="bi bi-speedometer2 me-2"></i>Executive Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/tracks" class="nav-link {% if active_nav == 'tracks' %}active{% endif %}">
+                    <i class="bi bi-collection-fill me-2"></i>Learning Tracks
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/academy" class="nav-link {% if active_nav == 'academy' %}active{% endif %}">
+                    <i class="bi bi-play-btn-fill me-2 text-danger"></i>YouTube Video Academy
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/roadmap" class="nav-link {% if active_nav == 'roadmap' %}active{% endif %}">
+                    <i class="bi bi-calendar3-range me-2"></i>35-Day Roadmap
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/certifications" class="nav-link {% if active_nav == 'certifications' %}active{% endif %}">
+                    <i class="bi bi-award-fill me-2 text-warning"></i>Certification Hub
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/resources" class="nav-link {% if active_nav == 'resources' %}active{% endif %}">
+                    <i class="bi bi-globe2 me-2"></i>Resource Discovery
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/architecture-lab" class="nav-link {% if active_nav == 'architecture_lab' %}active{% endif %}">
+                    <i class="bi bi-compass-fill me-2 text-success"></i>Architecture &amp; FDE Lab
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/settings" class="nav-link {% if active_nav == 'settings' %}active{% endif %}">
+                    <i class="bi bi-sliders me-2"></i>Settings &amp; APIs
+                </a>
+            </li>
+        </ul>
+        <hr class="border-secondary-subtle">
+        <div class="d-flex justify-content-between align-items-center small text-secondary">
+            <span>
+                {% if has_youtube_key %}
+                    <span class="badge bg-success-subtle text-success-emphasis">YT API v3 Live</span>
+                {% else %}
+                    <span class="badge bg-secondary-subtle text-secondary-emphasis">Curated YT Mode</span>
+                {% endif %}
+            </span>
+            <button class="btn btn-sm btn-outline-secondary" id="themeToggleBtn" title="Toggle Dark/Light Theme">
+                <i class="bi bi-moon-stars-fill"></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="academy-main flex-grow-1 d-flex flex-column min-vh-100">
+        <!-- Mobile Header -->
+        <header class="navbar navbar-expand-lg border-bottom border-secondary-subtle px-3 py-2 d-lg-none">
+            <a class="navbar-brand fw-bold" href="/">Data + AI + FDE Academy</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mobileNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mobileNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="/">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/tracks">Tracks</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/academy">Video Academy</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/roadmap">35-Day Roadmap</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/certifications">Certifications</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/resources">Resources</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/architecture-lab">Architecture Lab</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/settings">Settings</a></li>
+                </ul>
+            </div>
+        </header>
+
+        <main class="container-fluid px-3 px-lg-4 py-4 flex-grow-1">
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="border-top border-secondary-subtle px-4 py-3 small text-secondary d-flex flex-wrap justify-content-between gap-2">
+            <span><strong>{{ app_title }}</strong> &mdash; {{ app_subtitle }}</span>
+            <span>Tailored for Senior .NET / Azure Architects transitioning to Data, AI &amp; FDE</span>
+        </footer>
+    </div>
+</div>
+
+<!-- Toast Notification Container -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+
+<!-- Global Video Player Modal (used by Academy & Dashboard quick-play) -->
+<div class="modal fade" id="videoPlayerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title mb-0" id="modalVideoTitle">Video Player</h5>
+                    <small class="text-secondary" id="modalVideoMeta"></small>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0 bg-black">
+                <div class="ratio ratio-16x9" id="modalPlayerWrapper">
+                    <div id="modalYtPlayer"></div>
+                </div>
+                <div id="modalEmbedFallback" class="p-4 text-center d-none">
+                    <i class="bi bi-exclamation-triangle-fill text-warning fs-1 mb-2 d-block"></i>
+                    <p class="mb-3">Embedding is restricted or unavailable for this item. Open it directly on YouTube:</p>
+                    <a href="#" target="_blank" rel="noopener noreferrer" id="modalFallbackLink" class="btn btn-danger">
+                        <i class="bi bi-youtube me-1"></i> Open on YouTube
+                    </a>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <div class="d-flex align-items-center gap-3 flex-grow-1">
+                    <span class="small text-secondary">Watch Progress:</span>
+                    <div class="progress flex-grow-1" style="max-width: 240px; height: 10px;">
+                        <div class="progress-bar bg-success" id="modalWatchBar" style="width: 0%"></div>
+                    </div>
+                    <span class="small fw-semibold" id="modalWatchPct">0%</span>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="#" target="_blank" rel="noopener noreferrer" id="modalExternalYtBtn" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-box-arrow-up-right me-1"></i>Open on YouTube
+                    </a>
+                    <button type="button" class="btn btn-success btn-sm" id="modalMarkCompleteBtn">
+                        <i class="bi bi-check2-circle me-1"></i>Mark Completed
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script src="/static/js/app.js"></script>
+<script src="/static/js/youtube_player.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

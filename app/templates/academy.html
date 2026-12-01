@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% block title %}YouTube Video Learning Academy — {{ app_title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <span class="badge bg-danger-subtle text-danger-emphasis mb-1">CURATED &amp; LIVE YOUTUBE DATA API V3</span>
+        <h1 class="h3 fw-bold mb-1"><i class="bi bi-youtube text-danger me-2"></i>YouTube Video Learning Academy</h1>
+        <p class="text-secondary mb-0">Watch full courses, official Microsoft/Databricks/AI playlists, and track watch progress inside the academy.</p>
+    </div>
+</div>
+
+<!-- Tabs: Curated Library vs Live YouTube Data API v3 Search -->
+<ul class="nav nav-tabs mb-4" id="academyTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="library-tab" data-bs-toggle="tab" data-bs-target="#libraryPane" type="button">
+            <i class="bi bi-collection-play me-1"></i>Academy Library ({{ total_count }})
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="discover-tab" data-bs-toggle="tab" data-bs-target="#discoverPane" type="button">
+            <i class="bi bi-search me-1"></i>YouTube API v3 Discovery
+            {% if has_youtube_key %}
+            <span class="badge bg-success ms-1">Live</span>
+            {% else %}
+            <span class="badge bg-secondary ms-1">Fallback</span>
+            {% endif %}
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <!-- Tab 1: Curated Library with Filters & Pagination -->
+    <div class="tab-pane fade show active" id="libraryPane">
+        <form method="get" action="/academy" class="card academy-card p-3 mb-4">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label xsmall text-secondary">Search Keyword / Channel</label>
+                    <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="e.g. Fabric, LangGraph, FastAPI...">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label xsmall text-secondary">Track</label>
+                    <select name="track" class="form-select form-select-sm">
+                        <option value="all" {% if track_filter == 'all' %}selected{% endif %}>All Tracks</option>
+                        {% for t in tracks %}
+                        <option value="{{ t.slug }}" {% if track_filter == t.slug %}selected{% endif %}>{{ t.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label xsmall text-secondary">Channel Type</label>
+                    <select name="classification" class="form-select form-select-sm">
+                        <option value="all" {% if classification_filter == 'all' %}selected{% endif %}>Official &amp; Community</option>
+                        <option value="official" {% if classification_filter == 'official' %}selected{% endif %}>Official Channels Only</option>
+                        <option value="community" {% if classification_filter == 'community' %}selected{% endif %}>Independent Educators</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label xsmall text-secondary">Format</label>
+                    <select name="kind" class="form-select form-select-sm">
+                        <option value="all" {% if kind_filter == 'all' %}selected{% endif %}>Videos &amp; Playlists</option>
+                        <option value="video" {% if kind_filter == 'video' %}selected{% endif %}>Videos Only</option>
+                        <option value="playlist" {% if kind_filter == 'playlist' %}selected{% endif %}>Playlists Only</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label xsmall text-secondary">Progress</label>
+                    <select name="filter_state" class="form-select form-select-sm">
+                        <option value="all" {% if filter_state == 'all' %}selected{% endif %}>All Items</option>
+                        <option value="bookmarked" {% if filter_state == 'bookmarked' %}selected{% endif %}>Bookmarked</option>
+                        <option value="completed" {% if filter_state == 'completed' %}selected{% endif %}>Completed</option>
+                    </select>
+                </div>
+                <div class="col-md-1">
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Filter</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="row g-3 mb-4">
+            {% for vid in videos %}
+            <div class="col-md-6 col-xl-4">
+                <div class="card academy-card h-100 overflow-hidden d-flex flex-column">
+                    <div class="position-relative">
+                        <img src="{{ vid.thumbnail_url }}" alt="{{ vid.title }}" class="w-100" style="height: 185px; object-fit: cover;">
+                        <span class="badge position-absolute top-0 start-0 m-2 {% if vid.channel_classification == 'official' %}bg-success{% else %}bg-dark bg-opacity-75{% endif %}">
+                            {% if vid.channel_classification == 'official' %}
+                            <i class="bi bi-patch-check-fill me-1"></i>Official Channel
+                            {% else %}
+                            Independent Educator
+                            {% endif %}
+                        </span>
+                        <span class="badge bg-black bg-opacity-75 position-absolute bottom-0 end-0 m-2">
+                            {% if vid.is_playlist %}<i class="bi bi-collection-play me-1"></i>{% endif %}{{ vid.duration }}
+                        </span>
+                    </div>
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <div class="xsmall text-info fw-semibold mb-1">{{ vid.topic }}</div>
+                        <h3 class="h6 fw-bold mb-1">{{ vid.title }}</h3>
+                        <div class="xsmall text-secondary mb-2">
+                            {{ vid.channel_name }} &bull; {{ vid.published_date }} &bull; {{ vid.difficulty }}
+                        </div>
+
+                        {% if vid.learning_objectives %}
+                        <ul class="xsmall text-secondary ps-3 mb-2">
+                            {% for obj in vid.learning_objectives[:2] %}
+                            <li>{{ obj }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+
+                        <div class="mt-auto">
+                            <div class="d-flex justify-content-between xsmall mb-1">
+                                <span>Watch Progress</span>
+                                <span id="videoPctLabel-{{ vid.id }}">{{ vid.watch_progress }}%</span>
+                            </div>
+                            <div class="progress mb-3" style="height: 6px;">
+                                <div class="progress-bar bg-success" id="videoProgressBar-{{ vid.id }}" style="width: {{ vid.watch_progress }}%"></div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-1">
+                                <button
+                                    class="btn btn-sm btn-danger flex-grow-1 open-player-modal-btn"
+                                    data-video-id="{{ vid.id }}"
+                                    data-title="{{ vid.title }}"
+                                    data-channel="{{ vid.channel_name }}"
+                                    data-youtube-id="{{ vid.youtube_id or '' }}"
+                                    data-playlist-id="{{ vid.playlist_id or '' }}"
+                                    data-url="{{ vid.youtube_url }}"
+                                    data-progress="{{ vid.watch_progress }}"
+                                    data-embeddable="{{ 'true' if vid.embeddable else 'false' }}">
+                                    <i class="bi bi-play-fill me-1"></i>Watch Here
+                                </button>
+                                <button
+                                    class="btn btn-sm {% if vid.is_completed %}btn-success{% else %}btn-outline-success{% endif %} video-complete-btn"
+                                    data-video-id="{{ vid.id }}"
+                                    data-completed="{{ 'true' if vid.is_completed else 'false' }}"
+                                    title="Mark as Completed">
+                                    <i class="bi bi-check2-circle"></i>
+                                </button>
+                                <button
+                                    class="btn btn-sm {% if vid.is_bookmarked %}btn-warning{% else %}btn-outline-warning{% endif %} video-bookmark-btn"
+                                    data-video-id="{{ vid.id }}"
+                                    data-bookmarked="{{ 'true' if vid.is_bookmarked else 'false' }}"
+                                    title="Bookmark">
+                                    <i class="bi bi-bookmark{% if vid.is_bookmarked %}-fill{% endif %}"></i>
+                                </button>
+                                <a href="{{ vid.youtube_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary" title="Open on YouTube">
+                                    <i class="bi bi-box-arrow-up-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        <nav class="d-flex justify-content-between align-items-center">
+            <span class="small text-secondary">Page {{ page }} of {{ total_pages }} ({{ total_count }} items)</span>
+            <ul class="pagination pagination-sm mb-0">
+                {% for p in range(1, total_pages + 1) %}
+                <li class="page-item {% if p == page %}active{% endif %}">
+                    <a class="page-link" href="/academy?q={{ q|urlencode }}&track={{ track_filter }}&classification={{ classification_filter }}&kind={{ kind_filter }}&filter_state={{ filter_state }}&page={{ p }}">{{ p }}</a>
+                </li>
+                {% endfor %}
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Tab 2: Live YouTube Data API v3 Search & Import -->
+    <div class="tab-pane fade" id="discoverPane">
+        <div class="card academy-card p-4 mb-4">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label small fw-semibold">Search Topic (YouTube Data API v3)</label>
+                    <input type="text" id="ytApiQueryInput" class="form-control" value="Microsoft Fabric DP-700" placeholder="e.g. Azure AI Foundry RAG, Model Context Protocol...">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Type</label>
+                    <select id="ytApiTypeSelect" class="form-select">
+                        <option value="video">Videos</option>
+                        <option value="playlist">Playlists</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Assign Track When Saving</label>
+                    <select id="ytSaveTrackSelect" class="form-select">
+                        {% for t in tracks %}
+                        <option value="{{ t.slug }}">{{ t.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-danger w-100" id="ytApiSearchBtn"><i class="bi bi-search me-1"></i>Discover</button>
+                </div>
+            </div>
+            <div class="small text-secondary mt-2" id="ytApiStatusMsg">
+                {% if has_youtube_key %}
+                YouTube Data API v3 key is active. Live search will query official &amp; community channels with duration and embeddability checks.
+                {% else %}
+                No YouTube Data API v3 key configured in <a href="/settings">Settings</a>. Discovery uses curated verified fallback results plus topic-specific YouTube search links.
+                {% endif %}
+            </div>
+        </div>
+
+        <div id="ytApiSearchLinks" class="d-flex flex-wrap gap-2 mb-3">
+            {% for sl in search_links %}
+            <a href="{{ sl.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-youtube text-danger me-1"></i>{{ sl.label }}
+            </a>
+            {% endfor %}
+        </div>
+
+        <div id="ytApiResultsGrid" class="row g-3"></div>
+        <div class="mt-3 text-center">
+            <button class="btn btn-outline-light d-none" id="ytApiNextPageBtn">Load Next Page</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
