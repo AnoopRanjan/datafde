@@ -1,4 +1,4 @@
-"""YouTube IFrame Player API integration with live watch-progress tracking and embed fallback."""
+"""YouTube IFrame Player API integration with inline embeds close to titles, progress tracking & fallback."""
 
 let ytApiReady = false;
 let modalPlayer = null;
@@ -29,17 +29,39 @@ function persistWatchProgress(videoDbId, pct, seconds, isCompleted = null) {
     if (lbl) lbl.textContent = `${pct}%`;
 }
 
+function buildEmbedIframeFallback(el) {
+    const youtubeId = el.dataset.youtubeId;
+    const playlistId = el.dataset.playlistId;
+    if (!youtubeId && !playlistId) return;
+    const src = playlistId && !youtubeId
+        ? `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(playlistId)}`
+        : `https://www.youtube.com/embed/${encodeURIComponent(youtubeId)}${playlistId ? `?list=${encodeURIComponent(playlistId)}` : ""}`;
+    el.innerHTML = `<iframe src="${src}" title="Official YouTube Player" allowfullscreen allow="autoplay; encrypted-media"></iframe>`;
+}
+
 function initInlinePlayers() {
-    if (!ytApiReady || typeof YT === "undefined" || !YT.Player) return;
-    document.querySelectorAll(".inline-yt-player").forEach((el) => {
+    const elements = document.querySelectorAll(".inline-yt-player");
+    if (!elements.length) return;
+
+    if (!ytApiReady || typeof YT === "undefined" || !YT.Player) {
+        elements.forEach((el) => buildEmbedIframeFallback(el));
+        return;
+    }
+
+    elements.forEach((el) => {
         const videoDbId = el.dataset.videoDbId;
         const youtubeId = el.dataset.youtubeId;
         const playlistId = el.dataset.playlistId;
-        if (!youtubeId || inlinePlayers[videoDbId]) return;
+        if ((!youtubeId && !playlistId) || inlinePlayers[videoDbId]) return;
+
+        const playerVars = { rel: 0, modestbranding: 1, origin: window.location.origin };
+        if (playlistId) {
+            playerVars.listType = "playlist";
+            playerVars.list = playlistId;
+        }
 
         const playerConfig = {
-            videoId: youtubeId,
-            playerVars: { rel: 0, modestbranding: 1, origin: window.location.origin },
+            playerVars,
             events: {
                 onStateChange: (event) => {
                     if (event.data === YT.PlayerState.PLAYING) {
@@ -67,10 +89,7 @@ function initInlinePlayers() {
                 },
             },
         };
-        if (playlistId) {
-            playerConfig.playerVars.listType = "playlist";
-            playerConfig.playerVars.list = playlistId;
-        }
+        if (youtubeId) playerConfig.videoId = youtubeId;
         inlinePlayers[videoDbId] = new YT.Player(el.id, playerConfig);
     });
 }
@@ -86,6 +105,11 @@ function resetModalPlayerView() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+    // If YouTube IFrame API script is delayed or blocked, render standard YouTube embeds after 2s
+    setTimeout(() => {
+        if (!ytApiReady) initInlinePlayers();
+    }, 2000);
+
     const modalEl = document.getElementById("videoPlayerModal");
     if (!modalEl) return;
     const bsModal = new bootstrap.Modal(modalEl);
@@ -125,7 +149,6 @@ document.addEventListener("DOMContentLoaded", () => {
             container.innerHTML = '<div id="modalYtPlayer"></div>';
 
             if (!ytApiReady || typeof YT === "undefined" || !YT.Player) {
-                // Fallback iframe if IFrame API script hasn't loaded (e.g., offline)
                 const src = playlistId && !youtubeId
                     ? `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(playlistId)}`
                     : `https://www.youtube.com/embed/${encodeURIComponent(youtubeId)}${playlistId ? `?list=${encodeURIComponent(playlistId)}` : ""}`;

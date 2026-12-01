@@ -24,8 +24,8 @@ CERTIFICATIONS_SEED = [
             {"title": "Real-Time Intelligence & Eventstreams", "url": "https://learn.microsoft.com/fabric/real-time-intelligence/overview"},
         ],
         "recommended_playlists": [
-            {"title": "Get Started with Microsoft Fabric", "playlist_id": "PLPaNVDMhUXGZIQdiVnZb3_IXSNXVGCrsC", "url": "https://www.youtube.com/playlist?list=PLPaNVDMhUXGZIQdiVnZb3_IXSNXVGCrsC", "channel": "Guy in a Cube"},
-            {"title": "Data Engineering Zoomcamp", "playlist_id": "PL3MmuxUbc_hJed7dXYoJw8DoCuVHhGEQb", "url": "https://www.youtube.com/playlist?list=PL3MmuxUbc_hJed7dXYoJw8DoCuVHhGEQb", "channel": "DataTalksClub"},
+            {"title": "Microsoft Fabric: Get Certified (DP-600 / DP-700)", "playlist_id": "PLEa14A68tLhk", "url": "https://www.youtube.com/playlist?list=PLEa14A68tLhk", "channel": "Microsoft Fabric"},
+            {"title": "Workshop Wednesdays: Fabric Ingestion & Pipelines", "playlist_id": "PLzxH2HZzNBuuPbblwb0Bn2-AxJ6JiWNwF", "url": "https://www.youtube.com/playlist?list=PLzxH2HZzNBuuPbblwb0Bn2-AxJ6JiWNwF", "channel": "Microsoft Fabric"},
         ],
         "practical_labs": [
             {"title": "Build a Medallion Lakehouse in Fabric OneLake with PySpark & Shortcuts", "description": "Ingest Bronze JSON, clean to Silver Delta, expose Gold via Direct Lake.", "url": "https://learn.microsoft.com/fabric/data-engineering/tutorial-lakehouse-introduction"},
@@ -195,8 +195,8 @@ CERTIFICATIONS_SEED = [
             {"title": "Azure AI Search Vector & Hybrid Retrieval", "url": "https://learn.microsoft.com/azure/search/"},
         ],
         "recommended_playlists": [
-            {"title": "Azure OpenAI Official Playlist", "playlist_id": "PLb9nVWmuEUuEJL56-DPucYtU0VDZhgt0f", "url": "https://www.youtube.com/playlist?list=PLb9nVWmuEUuEJL56-DPucYtU0VDZhgt0f", "channel": "Microsoft"},
-            {"title": "LLM Zoomcamp", "playlist_id": "PL3MmuxUbc_hIB4fSqLy_0AfTjVLpgjV3R", "url": "https://www.youtube.com/playlist?list=PL3MmuxUbc_hIB4fSqLy_0AfTjVLpgjV3R", "channel": "DataTalksClub"},
+            {"title": "Microsoft Foundry — Build AI Apps & Agents", "playlist_id": "PLddYLT18-Pw8", "url": "https://www.youtube.com/playlist?list=PLddYLT18-Pw8", "channel": "Microsoft Mechanics"},
+            {"title": "MCP Live! Model Context Protocol Series", "playlist_id": "PLJ2a7YWJ3jxk", "url": "https://www.youtube.com/playlist?list=PLJ2a7YWJ3jxk", "channel": "Microsoft Developer"},
         ],
         "practical_labs": [
             {"title": "Build Permission-Aware Hybrid RAG + Foundry Agent with MCP Tools", "description": "End-to-end enterprise knowledge & action agent.", "url": "https://learn.microsoft.com/azure/ai-foundry/"},
@@ -385,7 +385,7 @@ CERTIFICATIONS_SEED = [
             {"title": "GitHub Documentation & Copilot Guides", "url": "https://docs.github.com/"},
         ],
         "recommended_playlists": [
-            {"title": "Azure OpenAI & Developer Productivity", "playlist_id": "PLb9nVWmuEUuEJL56-DPucYtU0VDZhgt0f", "url": "https://www.youtube.com/playlist?list=PLb9nVWmuEUuEJL56-DPucYtU0VDZhgt0f", "channel": "Microsoft"},
+            {"title": "GitHub Copilot Dev Days", "playlist_id": "PL0lo9MOBetEGEAvoSZiPwZ7FqVEQcJWrM", "url": "https://www.youtube.com/playlist?list=PL0lo9MOBetEGEAvoSZiPwZ7FqVEQcJWrM", "channel": "GitHub"},
         ],
         "practical_labs": [
             {"title": "Configure Repo Content Exclusions & AI-Assisted Pytest Generation", "description": "Apply FDE velocity with enterprise privacy controls.", "url": "https://docs.github.com/"},
@@ -443,7 +443,7 @@ CERTIFICATIONS_SEED = [
             {"title": "Delta Lake Open Documentation", "url": "https://docs.delta.io/"},
         ],
         "recommended_playlists": [
-            {"title": "Databricks Data Engineering Roadmap", "playlist_id": "PLWAuYt0wgRcKtqUhfVbtPjULMdYq5drs8", "url": "https://www.youtube.com/playlist?list=PLWAuYt0wgRcKtqUhfVbtPjULMdYq5drs8", "channel": "Data Engineering Community"},
+            {"title": "Databricks Tech Talks and Webinars", "playlist_id": "PLTPXxbhUt-YUgMEAbxlPli9PMA48N9Sam", "url": "https://www.youtube.com/playlist?list=PLTPXxbhUt-YUgMEAbxlPli9PMA48N9Sam", "channel": "Databricks"},
         ],
         "practical_labs": [
             {"title": "Auto Loader JSON -> Silver Delta MERGE -> Gold Aggregations", "description": "Implement Medallion pipelines in PySpark.", "url": "https://docs.databricks.com/"},

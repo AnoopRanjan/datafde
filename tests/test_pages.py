@@ -24,13 +24,15 @@ def test_all_primary_pages_render_ok(client):
 
 
 def test_academy_filters_and_pagination(client):
-    resp = client.get("/academy?track=data-engineering&classification=community&page=1")
+    resp = client.get("/academy?track=data-engineering&classification=official&page=1")
     assert resp.status_code == 200
     assert "YouTube Video Learning Academy" in resp.text
+    assert "Official Channel" in resp.text
+    assert "inline-yt-player" in resp.text
 
-    resp_official = client.get("/academy?classification=official")
-    assert resp_official.status_code == 200
-    assert "Official Channel" in resp_official.text
+    mod_resp = client.get("/modules/de-fundamentals")
+    assert mod_resp.status_code == 200
+    assert mod_resp.text.count("inline-yt-player") >= 3
 
 
 def test_foundry_terminology_and_retired_cert_labels(client):

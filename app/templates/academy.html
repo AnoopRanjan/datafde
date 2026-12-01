@@ -4,9 +4,9 @@
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-        <span class="badge bg-danger-subtle text-danger-emphasis mb-1">CURATED &amp; LIVE YOUTUBE DATA API V3</span>
+        <span class="badge bg-danger-subtle text-danger-emphasis mb-1">OFFICIAL CHANNEL UPLOADS &bull; EMBEDDED INLINE</span>
         <h1 class="h3 fw-bold mb-1"><i class="bi bi-youtube text-danger me-2"></i>YouTube Video Learning Academy</h1>
-        <p class="text-secondary mb-0">Watch full courses, official Microsoft/Databricks/AI playlists, and track watch progress inside the academy.</p>
+        <p class="text-secondary mb-0">Every free official video and playlist is embedded directly below its title with live watch-progress tracking.</p>
     </div>
 </div>
 
@@ -30,13 +30,13 @@
 </ul>
 
 <div class="tab-content">
-    <!-- Tab 1: Curated Library with Filters & Pagination -->
+    <!-- Tab 1: Official Embedded Video & Playlist Library -->
     <div class="tab-pane fade show active" id="libraryPane">
         <form method="get" action="/academy" class="card academy-card p-3 mb-4">
             <div class="row g-2 align-items-end">
                 <div class="col-md-3">
                     <label class="form-label xsmall text-secondary">Search Keyword / Channel</label>
-                    <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="e.g. Fabric, LangGraph, FastAPI...">
+                    <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="e.g. Fabric, Foundry, Databricks...">
                 </div>
                 <div class="col-md-2">
                     <label class="form-label xsmall text-secondary">Track</label>
@@ -80,74 +80,94 @@
         <div class="row g-3 mb-4">
             {% for vid in videos %}
             <div class="col-md-6 col-xl-4">
-                <div class="card academy-card h-100 overflow-hidden d-flex flex-column">
-                    <div class="position-relative">
-                        <img src="{{ vid.thumbnail_url }}" alt="{{ vid.title }}" class="w-100" style="height: 185px; object-fit: cover;">
-                        <span class="badge position-absolute top-0 start-0 m-2 {% if vid.channel_classification == 'official' %}bg-success{% else %}bg-dark bg-opacity-75{% endif %}">
-                            {% if vid.channel_classification == 'official' %}
-                            <i class="bi bi-patch-check-fill me-1"></i>Official Channel
-                            {% else %}
-                            Independent Educator
-                            {% endif %}
-                        </span>
-                        <span class="badge bg-black bg-opacity-75 position-absolute bottom-0 end-0 m-2">
+                <div class="card academy-card h-100 p-3 d-flex flex-column">
+                    <!-- Channel Classification & Format Badges -->
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                        {% if vid.channel_classification == 'official' %}
+                        <span class="badge bg-success"><i class="bi bi-patch-check-fill me-1"></i>Official Channel</span>
+                        {% else %}
+                        <span class="badge bg-info-subtle text-info-emphasis">Independent Educator</span>
+                        {% endif %}
+                        <span class="badge bg-secondary-subtle text-secondary-emphasis">
                             {% if vid.is_playlist %}<i class="bi bi-collection-play me-1"></i>{% endif %}{{ vid.duration }}
                         </span>
                     </div>
-                    <div class="p-3 d-flex flex-column flex-grow-1">
-                        <div class="xsmall text-info fw-semibold mb-1">{{ vid.topic }}</div>
-                        <h3 class="h6 fw-bold mb-1">{{ vid.title }}</h3>
-                        <div class="xsmall text-secondary mb-2">
-                            {{ vid.channel_name }} &bull; {{ vid.published_date }} &bull; {{ vid.difficulty }}
+
+                    <!-- Title Directly Above Embedded Video Player -->
+                    <div class="xsmall text-info fw-semibold mb-1">{{ vid.topic }}</div>
+                    <h3 class="h6 fw-bold mb-1">{{ vid.title }}</h3>
+                    <div class="xsmall text-secondary mb-2">
+                        {{ vid.channel_name }} &bull; {{ vid.published_date }} &bull; {{ vid.difficulty }}
+                    </div>
+
+                    <div class="ratio ratio-16x9 rounded-3 overflow-hidden border border-secondary-subtle bg-black mb-2">
+                        {% if vid.embeddable and (vid.youtube_id or vid.playlist_id) %}
+                        <div
+                            class="inline-yt-player"
+                            id="inlinePlayer-{{ vid.id }}"
+                            data-video-db-id="{{ vid.id }}"
+                            data-youtube-id="{{ vid.youtube_id or '' }}"
+                            data-playlist-id="{{ vid.playlist_id or '' }}"
+                        ></div>
+                        {% else %}
+                        <div class="d-flex flex-column justify-content-center align-items-center p-2 text-center">
+                            <img src="{{ vid.thumbnail_url }}" alt="{{ vid.title }}" class="img-fluid rounded mb-2" style="max-height: 110px;">
+                            <a href="{{ vid.youtube_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-danger btn-sm">
+                                <i class="bi bi-youtube me-1"></i>Open on YouTube
+                            </a>
                         </div>
-
-                        {% if vid.learning_objectives %}
-                        <ul class="xsmall text-secondary ps-3 mb-2">
-                            {% for obj in vid.learning_objectives[:2] %}
-                            <li>{{ obj }}</li>
-                            {% endfor %}
-                        </ul>
                         {% endif %}
+                    </div>
+                    <div id="inlineFallback-{{ vid.id }}" class="alert alert-warning py-1 px-2 xsmall mb-2 d-none">
+                        Embedding restricted. <a href="{{ vid.youtube_url }}" target="_blank" rel="noopener noreferrer">Open on YouTube</a>
+                    </div>
 
-                        <div class="mt-auto">
-                            <div class="d-flex justify-content-between xsmall mb-1">
-                                <span>Watch Progress</span>
-                                <span id="videoPctLabel-{{ vid.id }}">{{ vid.watch_progress }}%</span>
-                            </div>
-                            <div class="progress mb-3" style="height: 6px;">
-                                <div class="progress-bar bg-success" id="videoProgressBar-{{ vid.id }}" style="width: {{ vid.watch_progress }}%"></div>
-                            </div>
-                            <div class="d-flex flex-wrap gap-1">
-                                <button
-                                    class="btn btn-sm btn-danger flex-grow-1 open-player-modal-btn"
-                                    data-video-id="{{ vid.id }}"
-                                    data-title="{{ vid.title }}"
-                                    data-channel="{{ vid.channel_name }}"
-                                    data-youtube-id="{{ vid.youtube_id or '' }}"
-                                    data-playlist-id="{{ vid.playlist_id or '' }}"
-                                    data-url="{{ vid.youtube_url }}"
-                                    data-progress="{{ vid.watch_progress }}"
-                                    data-embeddable="{{ 'true' if vid.embeddable else 'false' }}">
-                                    <i class="bi bi-play-fill me-1"></i>Watch Here
-                                </button>
-                                <button
-                                    class="btn btn-sm {% if vid.is_completed %}btn-success{% else %}btn-outline-success{% endif %} video-complete-btn"
-                                    data-video-id="{{ vid.id }}"
-                                    data-completed="{{ 'true' if vid.is_completed else 'false' }}"
-                                    title="Mark as Completed">
-                                    <i class="bi bi-check2-circle"></i>
-                                </button>
-                                <button
-                                    class="btn btn-sm {% if vid.is_bookmarked %}btn-warning{% else %}btn-outline-warning{% endif %} video-bookmark-btn"
-                                    data-video-id="{{ vid.id }}"
-                                    data-bookmarked="{{ 'true' if vid.is_bookmarked else 'false' }}"
-                                    title="Bookmark">
-                                    <i class="bi bi-bookmark{% if vid.is_bookmarked %}-fill{% endif %}"></i>
-                                </button>
-                                <a href="{{ vid.youtube_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary" title="Open on YouTube">
-                                    <i class="bi bi-box-arrow-up-right"></i>
-                                </a>
-                            </div>
+                    {% if vid.learning_objectives %}
+                    <ul class="xsmall text-secondary ps-3 mb-2">
+                        {% for obj in vid.learning_objectives[:2] %}
+                        <li>{{ obj }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+
+                    <div class="mt-auto">
+                        <div class="d-flex justify-content-between xsmall mb-1">
+                            <span>Watch Progress</span>
+                            <span id="videoPctLabel-{{ vid.id }}">{{ vid.watch_progress }}%</span>
+                        </div>
+                        <div class="progress mb-2" style="height: 6px;">
+                            <div class="progress-bar bg-success" id="videoProgressBar-{{ vid.id }}" style="width: {{ vid.watch_progress }}%"></div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-1">
+                            <button
+                                class="btn btn-sm btn-outline-light open-player-modal-btn"
+                                data-video-id="{{ vid.id }}"
+                                data-title="{{ vid.title }}"
+                                data-channel="{{ vid.channel_name }}"
+                                data-youtube-id="{{ vid.youtube_id or '' }}"
+                                data-playlist-id="{{ vid.playlist_id or '' }}"
+                                data-url="{{ vid.youtube_url }}"
+                                data-progress="{{ vid.watch_progress }}"
+                                data-embeddable="{{ 'true' if vid.embeddable else 'false' }}"
+                                title="Expand Theater Mode">
+                                <i class="bi bi-arrows-fullscreen"></i>
+                            </button>
+                            <button
+                                class="btn btn-sm {% if vid.is_completed %}btn-success{% else %}btn-outline-success{% endif %} flex-grow-1 video-complete-btn"
+                                data-video-id="{{ vid.id }}"
+                                data-completed="{{ 'true' if vid.is_completed else 'false' }}">
+                                <i class="bi bi-check2-circle me-1"></i>Completed
+                            </button>
+                            <button
+                                class="btn btn-sm {% if vid.is_bookmarked %}btn-warning{% else %}btn-outline-warning{% endif %} video-bookmark-btn"
+                                data-video-id="{{ vid.id }}"
+                                data-bookmarked="{{ 'true' if vid.is_bookmarked else 'false' }}"
+                                title="Bookmark">
+                                <i class="bi bi-bookmark{% if vid.is_bookmarked %}-fill{% endif %}"></i>
+                            </button>
+                            <a href="{{ vid.youtube_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-danger" title="Open on YouTube">
+                                <i class="bi bi-box-arrow-up-right"></i>
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -174,7 +194,7 @@
             <div class="row g-2 align-items-end">
                 <div class="col-md-5">
                     <label class="form-label small fw-semibold">Search Topic (YouTube Data API v3)</label>
-                    <input type="text" id="ytApiQueryInput" class="form-control" value="Microsoft Fabric DP-700" placeholder="e.g. Azure AI Foundry RAG, Model Context Protocol...">
+                    <input type="text" id="ytApiQueryInput" class="form-control" value="Microsoft Fabric DP-700" placeholder="e.g. Microsoft Foundry RAG, Model Context Protocol...">
                 </div>
                 <div class="col-md-2">
                     <label class="form-label small fw-semibold">Type</label>

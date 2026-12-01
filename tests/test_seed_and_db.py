@@ -22,7 +22,7 @@ def test_idempotent_seeding(db_session):
 
 
 def test_every_module_has_primary_video_and_playlist(db_session):
-    """Every topic module must have at least a primary video and a complete playlist."""
+    """Every topic module must have official embeddable primary video, playlist, and supplemental videos."""
     modules = db_session.query(Module).all()
     assert len(modules) == 15
     for mod in modules:
@@ -30,6 +30,10 @@ def test_every_module_has_primary_video_and_playlist(db_session):
         roles = {v.role_in_module for v in videos}
         assert "primary" in roles, f"Missing primary video for {mod.slug}"
         assert "playlist" in roles, f"Missing playlist for {mod.slug}"
+        for vid in videos:
+            assert vid.channel_classification == "official", f"Expected official upload for {vid.title}"
+            assert vid.embeddable is True
+            assert vid.youtube_id or vid.playlist_id
 
 
 def test_every_fde_module_has_customer_problem_and_solution(db_session):
